@@ -138,8 +138,104 @@ var intersect = new Cube().Intersection(new Sphere());
 ```
 
 ## Using OSCADSharp Variables
+The Variable class in OSCADSharp is analogous to variables in OpenSCAD.  Variables have no functional purpose outside of making your generated script easier to manipulate, or to potentially support Thingiverse Customizer functionality somewhere down the road.
+
+The main things you need to know about Variables are as follows:
+* After being instantiated, variables must be bound to properties on OSCADObjects
+* In order to appear in script output, variables must be added to Variables.Global, which appear at the top of your generated files
+* You can perform dynamic operations on variables, as long as it's valid for the data type
+
+There are multiple ways to use Variables, but the simplest form is as follows:
+```
+var diameter = new Variable("diam", Inches.Half, true /*Automatically adds to globals*/);
+var sphere = new Sphere(diameter);
+```
+
+In a slightly longer version of the same code, I could skip the true flag which automatically adds my variable to globals, and bind the sphere's diameter property manually.
+
+```
+var diameter = new Variable("diam", Inches.Half);
+Variables.Global.Add(diameter);
+
+var sphere = new Sphere();
+sphere.Bind("Diameter", diameter);
+```
+
+The .Bind method is important because it's the only other way to bind Solids outside of the constructor that supports Variables, which has optional parameters for every possible variable binding.
+
+Luckily variable bindings for Transforms like Translate, Rotate, Scale (etc) are a little bit more fluent, because every possible permutation of their usage is supported.  Take this cube for example, which uses literals for its constructor, a variable for a translation, then two literals and one variable for a rotation.
+
+```
+var zRot = new Variable("zRot", 90, true);
+var translation = new Variable("upMovement", new Vector3(0, 0, 15), true);
+var cube = new Cube(15, 15, 10)
+    .Translate(translation)
+    .Rotate(0, 0, zRot);
+```
+
+You can use variables inline with multiple operators to produce relativistic values.  Use variables to define the values that will be crucial to the overall structure of your 3d objects, then leverage mathematical operators on your variables to produce relative values for everything else.
+
+```
+//Up at the top of your code file...
+private static Variable wheelThickness = new Variable("wheelThickness", Inches.Eigth + Inches.Sixteenth, true);
+private static Variable wheelDiameter = new Variable("wheelDiameter", Inches.ToMillimeters(1.5), true);
+
+//Much later on, after lots of code...
+//Note that in your output script, the length of your cube will literally read "wheelDiameter * 2 - 4",
+//BUT the actual Cube object in OSCADSharp will know the numerical value as well.
+OSCADObject top = new Cube(wheelDiameter * 2 - 4, wheelDiameter + 4, wheelThickness)
+{
+    Center = true
+};
+```
 
 ## Writing to File
+Writing to file is the simplest step by far.  Combine all objects together, then simply call .ToFile("filenName.scad") to write to disk. 
+
+The previous example for variables can be saved like so:
+```
+var zRot = new Variable("zRot", 90, true);
+var translation = new Variable("upMovement", new Vector3(0, 0, 15), true);
+var cube = new Cube(15, 15, 10)
+    .Translate(translation)
+    .Rotate(0, 0, zRot);
+cube.ToFile("myCube.scad");
+```
+
+Which yields a script file named myCube.scad in your output directory with this content:
+
+```
+/*Code Generated using OSCADSharp on 3/7/2016 12:13:39 AM. 
+
+For more information, please visit https://github.com/Exolun/OSCADSharp */
+
+upMovement = [0, 0, 15];
+zRot = 90;
+
+rotate([0, 0, zRot])
+{
+    translate(v = upMovement)
+    {
+        cube(size = [15, 15, 10], center = false); 
+    }
+}
+```
+
+Neat!
+
+Try the following methods as well on the object returned from .ToFile as well to automatically open or create your .STL files after writing to .scad file.
+
+```
+//.ToFile returns a FileInvoker
+var file = cube.ToFile("myCube.scad");
+
+//Calling .Open() launches OpenSCAD
+file.Open();
+
+// Calling .CreateModel uses the OpenSCAD command line to render and generate a .stl
+// NOTE: This operation may take a significant amount of time.
+file.CreateModel("myCube.stl");
+```
 
 ## Special Features
 
