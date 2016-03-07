@@ -238,4 +238,10 @@ file.CreateModel("myCube.stl");
 ```
 
 ## Special Features
-
+This section coming soon.  Featured methods are:
+* OSCADObject.Position()
+* OSCADObject.Bounds()
+* OSCADObject.Clone()
+* OSCADObject.Children()
+* OSCADObject.Name
+* OSCADObject.Id
