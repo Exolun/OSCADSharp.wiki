@@ -9,7 +9,7 @@ If you're not familiar with OpenSCAD you might also want to head on over to the 
 http://www.openscad.org/documentation.html
 
 
-In Visual Studio, you can add OSCADSharp to any project with the following command:
+In Visual Studio, you can add OSCADSharp to any project with the following NuGet command:
 
 Install-Package OSCADSharp_0.6
 
