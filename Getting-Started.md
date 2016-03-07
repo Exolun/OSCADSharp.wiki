@@ -101,11 +101,45 @@ var myMinkowski = new Text3D("Hi!").Minkowski(new Sphere());
 
 
 ## Boolean Operations
+As with boolean operations in OpenSCAD, boolean operations in OSCADSharp require an initial OSCADObject, and at least one additional OSCADObject to perform the operation on.
+
+All boolean operations are supported in OSCADSharp, these are:
+* Union
+* Difference
+* Intersection
+
+The Union operator merges two objects together.  Which is actually a lot more useful in OSCADSharp because it is the only way to combine multiple OSCADObjects into a block.  Because this operation is so fundamental, the + operator on OSCADObjects is overloaded to perform a Union on them.
+
+As such, these two statements are equivalent.
+
+```
+OSCADObject myUnion1 = new Cube(10, 7, 9).Union(new Sphere(15));
+OSCADObject myUnion2 = new Cube(10, 7, 9) + new Sphere(15);
+```
+
+Union and all other boolean operations support passing multiple parameters.
+
+```
+OSCADObject myUnion3 = new Cube(10, 7, 9).Union(new Sphere(15), new Text3D("Word"), new Cylinder());
+//The + operator is also smart enough to combine chained operations into a single Union
+OSCADObject myUnion4 = new Cube(10, 7, 9) + new Sphere(15) + new Text3D("Word") + new Cylinder();
+```
+
+As you might expect, Difference subtracts two objects from each other. The same syntax as Union is supported, and much like Union, the - operator is overloaded to perform Difference operations when used on two OSCADObjects.
+
+```
+var difference = new Cube() - new Sphere();
+var difference2 = new Cube().Difference(new Sphere());
+```
+
+Intersection is the same, but there is no operator shorthand.
+```
+var intersect = new Cube().Intersection(new Sphere());
+```
 
 ## Using OSCADSharp Variables
 
 ## Writing to File
 
 ## Special Features
-
 
