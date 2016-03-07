@@ -8,6 +8,10 @@ If you're not familiar with OpenSCAD you might also want to head on over to the 
 
 http://www.openscad.org/documentation.html
 
+
+In Visual Studio, you can add OSCADSharp to any project with the following command:
+Install-Package OSCADSharp_0.6
+
 ## Basic Objects
 
 OSCADSharp supports a subset of of OpenSCAD's capabilities, including the three basic solids (Cube, Cylinder, Sphere) and Text.
