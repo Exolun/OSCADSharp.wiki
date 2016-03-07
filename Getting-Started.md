@@ -46,14 +46,66 @@ linear_extrude(height = 1)
 }  
 ```
 
+With the exception of Text3D (which is two operations), most objects and methods in OSCADSharp are directly analogous to an OpenSCAD method.
 
 ## Applying Transforms
+Creating objects is pretty neat, but you'll need to do a lot more than that to create functional 3D models.  Luckily OSCADSharp supports almost all of the transforms in OpenSCAD.
+
+Supported transforms (as of 3/6/2016) are:
+* Translate
+* Rotate
+* Scale
+* Color
+* Resize
+* Mirror
+* Hull
+* Minkowski
+
+Transforms are used by calling methods on OSCADObjects.  Every transform method returns and OSCADObject that is the result of the transform.  
+
+In this way you could chain transforms in a big stack of method calls, like so:
+
+```
+//A cylinder that's translated, rotated, then scaled (in that order).
+OSCADObject cylinder = new Cylinder(20, 10, true)
+                .Translate(0, 0, 10)
+                .Rotate(90, 0, 0)
+                .Scale(1, 1, 2);
+```
+
+Likewise you can use transforms as single statements, but you need to assign the result to a variable in order to use it.
+
+```
+OSCADObject cube = new Cube(10, 7, 9);
+//This statement does nothing
+cube.Resize(5, 5, 5);
+//This statement assigns a resized cube to a variable
+OSCADObject resizedCube = cube.Resize(5, 5, 5);
+```
+
+The Color transform only supports OpenSCAD's string-based colors.  RBG values aren't supported out of sheer laziness.  You can view the guide in the OpenSCAD documentatino for a full list of the options:
+https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/The_OpenSCAD_Language#color
+
+There are many options, and the usage is what you might expect:
+
+```
+var mySeagreenName = new Text3D("Mike").Color("Seagreen");
+```
+
+The Hull and Minkowski transforms are actually block statements that require more than one OSCADObject to perform, so the only difference here is that you'll need to pass in another object for them to work.
+
+```
+var myHull = new Cube().Hull(new Sphere().Translate(0, 5, 5));
+var myMinkowski = new Text3D("Hi!").Minkowski(new Sphere());
+```
+
 
 ## Boolean Operations
 
-## Using Variables
+## Using OSCADSharp Variables
 
-## Writing to file
+## Writing to File
 
+## Special Features
 
 
